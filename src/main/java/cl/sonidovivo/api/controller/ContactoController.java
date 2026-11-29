@@ -1,5 +1,6 @@
 package cl.sonidovivo.api.controller;
 
+import cl.sonidovivo.api.ApiPaths;
 import cl.sonidovivo.api.config.OpenApiConfig;
 import cl.sonidovivo.api.dto.ContactoRequest;
 import cl.sonidovivo.api.dto.ContactoResponse;
@@ -21,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/contacto")
+@RequestMapping(ApiPaths.CONTACTO)
 @Tag(name = "Contacto", description = "Mensajes del formulario de contacto")
 public class ContactoController {
 

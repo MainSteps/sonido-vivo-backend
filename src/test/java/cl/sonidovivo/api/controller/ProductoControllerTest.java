@@ -48,7 +48,7 @@ class ProductoControllerTest {
         when(productoService.listar(eq(null), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(respuesta())));
 
-        mockMvc.perform(get("/api/productos"))
+        mockMvc.perform(get("/api/v1/productos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nombre").value("Bajo"));
     }
@@ -58,7 +58,7 @@ class ProductoControllerTest {
         when(productoService.obtenerPorId(404L))
                 .thenThrow(new RecursoNoEncontradoException("Producto no encontrado"));
 
-        mockMvc.perform(get("/api/productos/404"))
+        mockMvc.perform(get("/api/v1/productos/404"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Producto no encontrado"));
     }
@@ -72,7 +72,7 @@ class ProductoControllerTest {
                 "precio", 100000,
                 "stock", 3));
 
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -85,7 +85,7 @@ class ProductoControllerTest {
                 "precio", -1,
                 "stock", 0));
 
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
@@ -94,7 +94,7 @@ class ProductoControllerTest {
 
     @Test
     void eliminarDevuelve204() throws Exception {
-        mockMvc.perform(delete("/api/productos/1"))
+        mockMvc.perform(delete("/api/v1/productos/1"))
                 .andExpect(status().isNoContent());
     }
 

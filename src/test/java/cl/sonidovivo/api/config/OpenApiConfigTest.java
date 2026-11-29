@@ -24,7 +24,9 @@ class OpenApiConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("Sonido Vivo API"))
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
-                .andExpect(jsonPath("$.paths['/api/health'].get").exists());
+                .andExpect(jsonPath("$.paths['/api/health'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post").exists())
+                .andExpect(jsonPath("$.paths['/api/auth/login']").doesNotExist());
     }
 
     @Test

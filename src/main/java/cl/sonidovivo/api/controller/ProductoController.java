@@ -1,5 +1,6 @@
 package cl.sonidovivo.api.controller;
 
+import cl.sonidovivo.api.ApiPaths;
 import cl.sonidovivo.api.config.OpenApiConfig;
 import cl.sonidovivo.api.dto.ProductoRequest;
 import cl.sonidovivo.api.dto.ProductoResponse;
@@ -25,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping(ApiPaths.PRODUCTOS)
 @Tag(name = "Productos", description = "Catálogo de instrumentos y audio")
 public class ProductoController {
 
