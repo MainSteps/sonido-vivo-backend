@@ -26,7 +26,7 @@ class AuthIntegrationTest {
                 {"email":"admin@sonidovivo.cl","password":"Admin123!"}
                 """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())

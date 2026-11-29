@@ -2,7 +2,7 @@
 
 API REST monolítica de [Sonido Vivo](https://github.com/MainSteps/sonido-vivo-react), tienda de instrumentos y audio. El proyecto corresponde a DSY1104 Full Stack II (Duoc UC, 2026-2) y cubre el registro de backend previo a la Evaluación Parcial 3.
 
-El front que consume esta API es React + Vite + axios. En desarrollo corre en `http://localhost:5173`.
+El front que consume esta API es React + Vite + axios. En desarrollo corre en `http://localhost:5173`. La variable `VITE_API_URL` debe incluir el prefijo `/api/v1` (en local: `http://localhost:8080/api/v1`).
 
 ## Stack
 
@@ -86,34 +86,36 @@ En **producción** no hay estos defaults: define `ADMIN_EMAIL` y `ADMIN_PASSWORD
 
 ## Endpoints
 
+Las rutas de negocio están versionadas bajo `/api/v1`. El healthcheck `GET /api/health` **no se versiona**.
+
 | Método | Ruta | Descripción | Acceso |
 | --- | --- | --- | --- |
-| `GET` | `/api/health` | Estado de la API | Público |
-| `POST` | `/api/auth/registro` | Registro de usuario | Público |
-| `POST` | `/api/auth/login` | Inicio de sesión; devuelve un JWT | Público |
-| `GET` | `/api/productos` | Listar productos | Público |
-| `GET` | `/api/productos/{id}` | Obtener un producto | Público |
-| `POST` | `/api/productos` | Crear producto | `ADMIN` |
-| `PUT` | `/api/productos/{id}` | Actualizar producto | `ADMIN` |
-| `DELETE` | `/api/productos/{id}` | Eliminar producto | `ADMIN` |
-| `POST` | `/api/contacto` | Enviar mensaje de contacto | Público |
-| `GET` | `/api/contacto` | Listar mensajes de contacto | `ADMIN` |
+| `GET` | `/api/health` | Estado de la API (sin versionar) | Público |
+| `POST` | `/api/v1/auth/registro` | Registro de usuario | Público |
+| `POST` | `/api/v1/auth/login` | Inicio de sesión; devuelve un JWT | Público |
+| `GET` | `/api/v1/productos` | Listar productos | Público |
+| `GET` | `/api/v1/productos/{id}` | Obtener un producto | Público |
+| `POST` | `/api/v1/productos` | Crear producto | `ADMIN` |
+| `PUT` | `/api/v1/productos/{id}` | Actualizar producto | `ADMIN` |
+| `DELETE` | `/api/v1/productos/{id}` | Eliminar producto | `ADMIN` |
+| `POST` | `/api/v1/contacto` | Enviar mensaje de contacto | Público |
+| `GET` | `/api/v1/contacto` | Listar mensajes de contacto | `ADMIN` |
 
-El token JWT se envía en la cabecera `Authorization: Bearer <token>`. Toda ruta bajo `/api` no listada en la tabla exige token (JWT válido); sin autenticación responde 401.
+El token JWT se envía en la cabecera `Authorization: Bearer <token>`. Toda ruta bajo `/api` no listada en la tabla (incluida cualquier ruta futura bajo `/api/v1`) exige token (JWT válido); sin autenticación responde 401.
 
 ### Ejemplos rápidos (perfil `dev`)
 
 ```bash
 # Listar productos (público)
-curl http://127.0.0.1:8080/api/productos
+curl http://127.0.0.1:8080/api/v1/productos
 
 # Login admin de prueba
-curl -X POST http://127.0.0.1:8080/api/auth/login \
+curl -X POST http://127.0.0.1:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d "{\"email\":\"admin@sonidovivo.cl\",\"password\":\"Admin123!\"}"
 
 # Crear producto (sustituye TOKEN por el JWT del login)
-curl -X POST http://127.0.0.1:8080/api/productos \
+curl -X POST http://127.0.0.1:8080/api/v1/productos \
   -H "Authorization: Bearer TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"nombre\":\"Guitarra\",\"precio\":150000,\"stock\":3,\"categoria\":\"cuerdas\"}"

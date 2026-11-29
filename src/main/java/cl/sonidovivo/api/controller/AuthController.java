@@ -1,5 +1,6 @@
 package cl.sonidovivo.api.controller;
 
+import cl.sonidovivo.api.ApiPaths;
 import cl.sonidovivo.api.dto.LoginRequest;
 import cl.sonidovivo.api.dto.LoginResponse;
 import cl.sonidovivo.api.dto.RegistroRequest;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(ApiPaths.AUTH)
 @Tag(name = "Autenticación", description = "Registro e inicio de sesión JWT")
 public class AuthController {
 

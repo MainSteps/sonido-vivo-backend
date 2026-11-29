@@ -50,7 +50,7 @@ class AuthControllerTest {
                 {"email":"admin@sonidovivo.cl","password":"Admin123!"}
                 """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
@@ -66,7 +66,7 @@ class AuthControllerTest {
                 {"nombre":"Ana","email":"ana@test.com","password":"password1"}
                 """;
 
-        mockMvc.perform(post("/api/auth/registro")
+        mockMvc.perform(post("/api/v1/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isConflict());
@@ -80,7 +80,7 @@ class AuthControllerTest {
                 {"email":"x@y.com","password":"no"}
                 """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isUnauthorized());

@@ -29,7 +29,7 @@ class SecurityIntegrationTest {
 
     @Test
     void getProductosSinTokenResponde200() throws Exception {
-        mockMvc.perform(get("/api/productos"))
+        mockMvc.perform(get("/api/v1/productos"))
                 .andExpect(status().isOk());
     }
 
@@ -42,12 +42,12 @@ class SecurityIntegrationTest {
 
     @Test
     void apiNoExisteSinTokenResponde401ConErrorUniforme() throws Exception {
-        mockMvc.perform(get("/api/no-existe"))
+        mockMvc.perform(get("/api/v1/no-existe"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.error").value("Unauthorized"))
                 .andExpect(jsonPath("$.message").value("No autenticado"))
-                .andExpect(jsonPath("$.path").value("/api/no-existe"))
+                .andExpect(jsonPath("$.path").value("/api/v1/no-existe"))
                 .andExpect(jsonPath("$.timestamp").exists())
                 .andExpect(jsonPath("$.errores").isArray());
     }
@@ -55,7 +55,7 @@ class SecurityIntegrationTest {
     @Test
     void apiNoExisteConClienteResponde404() throws Exception {
         String token = registrarYLoginCliente();
-        mockMvc.perform(get("/api/no-existe")
+        mockMvc.perform(get("/api/v1/no-existe")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
@@ -66,7 +66,7 @@ class SecurityIntegrationTest {
         String body = """
                 {"nombre":"Teclado","precio":1000,"stock":1}
                 """;
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isUnauthorized())
@@ -78,7 +78,7 @@ class SecurityIntegrationTest {
         String body = """
                 {"nombre":"Teclado","precio":1000,"stock":1}
                 """;
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer token-invalido")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -92,7 +92,7 @@ class SecurityIntegrationTest {
         String body = """
                 {"nombre":"Teclado","precio":1000,"stock":1}
                 """;
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -106,7 +106,7 @@ class SecurityIntegrationTest {
         String body = """
                 {"nombre":"Teclado","precio":1000,"stock":1}
                 """;
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -115,21 +115,21 @@ class SecurityIntegrationTest {
 
     @Test
     void getContactoSinTokenResponde401() throws Exception {
-        mockMvc.perform(get("/api/contacto"))
+        mockMvc.perform(get("/api/v1/contacto"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void getContactoConClienteResponde403() throws Exception {
         String token = registrarYLoginCliente();
-        mockMvc.perform(get("/api/contacto")
+        mockMvc.perform(get("/api/v1/contacto")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void corsPermiteOrigenLocalhost5173() throws Exception {
-        mockMvc.perform(options("/api/productos")
+        mockMvc.perform(options("/api/v1/productos")
                         .header(HttpHeaders.ORIGIN, "http://localhost:5173")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
                 .andExpect(status().isOk())
@@ -140,7 +140,7 @@ class SecurityIntegrationTest {
         String body = """
                 {"email":"admin@sonidovivo.cl","password":"Admin123!"}
                 """;
-        String json = mockMvc.perform(post("/api/auth/login")
+        String json = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
@@ -155,14 +155,14 @@ class SecurityIntegrationTest {
         String registro = """
                 {"nombre":"Cliente","email":"%s","password":"password1"}
                 """.formatted(email);
-        mockMvc.perform(post("/api/auth/registro")
+        mockMvc.perform(post("/api/v1/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registro))
                 .andExpect(status().isCreated());
         String login = """
                 {"email":"%s","password":"password1"}
                 """.formatted(email);
-        String json = mockMvc.perform(post("/api/auth/login")
+        String json = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(login))
                 .andExpect(status().isOk())

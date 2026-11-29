@@ -47,7 +47,7 @@ class ContactoControllerTest {
                 {"nombre":"Ana","email":"ana@test.com","asunto":"Pedido","mensaje":"Texto"}
                 """;
 
-        mockMvc.perform(post("/api/contacto")
+        mockMvc.perform(post("/api/v1/contacto")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -60,7 +60,7 @@ class ContactoControllerTest {
                 {"nombre":"","email":"no-email","asunto":"","mensaje":""}
                 """;
 
-        mockMvc.perform(post("/api/contacto")
+        mockMvc.perform(post("/api/v1/contacto")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
@@ -73,7 +73,7 @@ class ContactoControllerTest {
                 .thenReturn(new PageImpl<>(List.of(
                         new ContactoResponse(1L, "Ana", "a@b.com", "A", "M", Instant.now()))));
 
-        mockMvc.perform(get("/api/contacto"))
+        mockMvc.perform(get("/api/v1/contacto"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nombre").value("Ana"));
     }

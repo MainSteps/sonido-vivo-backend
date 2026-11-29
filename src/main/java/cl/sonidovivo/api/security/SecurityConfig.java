@@ -1,5 +1,6 @@
 package cl.sonidovivo.api.security;
 
+import cl.sonidovivo.api.ApiPaths;
 import cl.sonidovivo.api.config.CorsProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -60,14 +61,14 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/error").permitAll();
-                    auth.requestMatchers("/api/health").permitAll();
-                    auth.requestMatchers("/api/auth/**").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**").permitAll();
-                    auth.requestMatchers(HttpMethod.POST, "/api/contacto").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/api/contacto").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.POST, "/api/productos").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.PUT, "/api/productos/**").hasRole("ADMIN");
-                    auth.requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("ADMIN");
+                    auth.requestMatchers(ApiPaths.HEALTH).permitAll();
+                    auth.requestMatchers(ApiPaths.AUTH + "/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, ApiPaths.PRODUCTOS, ApiPaths.PRODUCTOS + "/**").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, ApiPaths.CONTACTO).permitAll();
+                    auth.requestMatchers(HttpMethod.GET, ApiPaths.CONTACTO).hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.POST, ApiPaths.PRODUCTOS).hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, ApiPaths.PRODUCTOS + "/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, ApiPaths.PRODUCTOS + "/**").hasRole("ADMIN");
                     auth.requestMatchers(
                             "/swagger-ui.html",
                             "/swagger-ui/**",
@@ -76,7 +77,7 @@ public class SecurityConfig {
                     if (environment.acceptsProfiles(Profiles.of("dev"))) {
                         auth.requestMatchers("/h2-console/**").permitAll();
                     }
-                    auth.requestMatchers("/api/**").authenticated();
+                    auth.requestMatchers(ApiPaths.API + "/**").authenticated();
                     auth.anyRequest().permitAll();
                 })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

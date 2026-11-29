@@ -1,5 +1,6 @@
 package cl.sonidovivo.api.controller;
 
+import cl.sonidovivo.api.ApiPaths;
 import cl.sonidovivo.api.dto.HealthResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiPaths.API)
 @Tag(name = "Salud", description = "Comprobación de que la API está operativa")
 public class HealthController {
 

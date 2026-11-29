@@ -20,6 +20,8 @@ public class OpenApiConfig {
                         .title("Sonido Vivo API")
                         .version("0.0.1-SNAPSHOT")
                         .description("API REST de la tienda Sonido Vivo (instrumentos y audio). "
+                                + "Las rutas de negocio están versionadas en `/api/v1`. "
+                                + "El healthcheck `GET /api/health` no se versiona. "
                                 + "Los endpoints protegidos requieren un JWT en la cabecera "
                                 + "`Authorization: Bearer <token>`.")
                         .contact(new Contact()
@@ -31,6 +33,6 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
-                                .description("Token JWT obtenido desde POST /api/auth/login")));
+                                .description("Token JWT obtenido desde POST /api/v1/auth/login")));
     }
 }
