@@ -1,8 +1,11 @@
 # Sonido Vivo — Backend
 
-API REST monolítica de [Sonido Vivo](https://github.com/MainSteps/sonido-vivo-react), tienda de instrumentos y audio. El proyecto corresponde a DSY1104 Full Stack II (Duoc UC, 2026-2) y cubre el registro de backend previo a la Evaluación Parcial 3.
+API REST de Sonido Vivo, tienda de instrumentos y audio. Corresponde a la Evaluación Parcial 3 de DSY1104 Desarrollo Full Stack II (Duoc UC, 2026-2): backend con lógica de negocio, CRUD documentado en Swagger y autenticación JWT con roles, integrado con el frontend React.
 
-El front que consume esta API es React + Vite + axios. En desarrollo corre en `http://localhost:5173`. La variable `VITE_API_URL` debe incluir el prefijo `/api/v1` (en local: `http://localhost:8080/api/v1`).
+- Frontend: [MainSteps/sonido-vivo-fullstack](https://github.com/MainSteps/sonido-vivo-fullstack)
+- Colección Postman: [`postman/SonidoVivo-EP3.postman_collection.json`](postman/SonidoVivo-EP3.postman_collection.json)
+
+El front que consume esta API ([sonido-vivo-fullstack](https://github.com/MainSteps/sonido-vivo-fullstack)) es React + Vite + axios. En desarrollo corre en `http://localhost:5173`. La variable `VITE_API_URL` debe incluir el prefijo `/api/v1` (en local: `http://localhost:8080/api/v1`).
 
 ## Stack
 
@@ -40,7 +43,12 @@ El perfil activo por defecto es `dev` (H2 en modo PostgreSQL). En el servidor de
 
 Requisitos: **Java 21**. No hace falta Docker Compose para desarrollar: el perfil `dev` usa H2 en memoria.
 
-1. Clona el repositorio y entra al directorio del proyecto.
+1. Clona el repositorio y entra al directorio del proyecto:
+
+   ```bash
+   git clone https://github.com/MainSteps/sonido-vivo-backend.git
+   cd sonido-vivo-backend
+   ```
 
 2. Compila y ejecuta los tests:
 
@@ -74,6 +82,13 @@ Respuesta esperada:
 {"status":"UP","app":"sonido-vivo-backend"}
 ```
 
+### Perfiles
+
+| Perfil | Base de datos | Uso |
+| --- | --- | --- |
+| `dev` (por defecto) | H2 en memoria | Desarrollo y revisión local. Crea el ADMIN de prueba y carga los 6 productos iniciales con Flyway. |
+| `prod` | PostgreSQL | Servidor. Toda la configuración sale de variables de entorno (`.env.example`). |
+
 ### Usuarios de prueba (solo desarrollo)
 
 En el perfil `dev`, al arrancar la app el `AdminSeeder` crea un `ADMIN` si no existe ese email. Los valores por defecto están en `application-dev.yml` (no en Flyway ni en prod):
@@ -82,7 +97,19 @@ En el perfil `dev`, al arrancar la app el `AdminSeeder` crea un `ADMIN` si no ex
 | --- | --- | --- |
 | `ADMIN` | `admin@sonidovivo.cl` | `Admin123!` |
 
+Para probar el rol `CLIENTE`, registra un usuario con `POST /api/v1/auth/registro`: todo registro nuevo queda como `CLIENTE`.
+
 En **producción** no hay estos defaults: define `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el entorno si quieres un admin inicial; si faltan, no se crea ninguno.
+
+## Roles
+
+| Rol | Puede |
+| --- | --- |
+| Público (sin token) | Ver productos, registrarse, iniciar sesión y enviar mensajes de contacto. |
+| `CLIENTE` | Lo mismo que el público, con sesión iniciada. |
+| `ADMIN` | Además, crear, editar y eliminar productos y leer los mensajes de contacto. |
+
+Sin token una ruta protegida responde `401`; con un token de un rol sin permiso responde `403`.
 
 ## Endpoints
 
@@ -121,6 +148,25 @@ curl -X POST http://127.0.0.1:8080/api/v1/productos \
   -d "{\"nombre\":\"Guitarra\",\"precio\":150000,\"stock\":3,\"categoria\":\"cuerdas\"}"
 ```
 
+## Colección Postman
+
+Importa [`postman/SonidoVivo-EP3.postman_collection.json`](postman/SonidoVivo-EP3.postman_collection.json) en Postman. Se generó desde Swagger (`/v3/api-docs`) y está ordenada en carpetas: Autenticación, Productos, Contacto y Salud.
+
+1. Levanta la API en perfil `dev`.
+2. En las variables de la colección completa `email` y `password` con el usuario ADMIN de desarrollo. El archivo no trae contraseñas.
+3. Ejecuta **Iniciar sesión**: su test guarda el JWT en la variable `token` y el resto de las peticiones lo envía como `Bearer {{token}}`.
+4. **Crear producto** guarda el id creado en `productoId`, que usan **Actualizar** y **Eliminar**.
+
+`baseUrl` vale `http://localhost:8080/api/v1` y `servidor` vale `http://localhost:8080` (para `/api/health`). Para registrar un cliente completa `clienteEmail` y `clientePassword`.
+
+También se puede correr completa desde la terminal con [newman](https://www.npmjs.com/package/newman), pasando las credenciales por línea de comando:
+
+```bash
+npx newman run postman/SonidoVivo-EP3.postman_collection.json \
+  --env-var email=<correo-admin> --env-var password=<contraseña-admin> \
+  --env-var clienteEmail=<correo-cliente> --env-var clientePassword=<contraseña-cliente>
+```
+
 ## Pruebas
 
 El proyecto incluye tests unitarios (Mockito en services) y de integración (MockMvc, Spring Boot context):
@@ -135,8 +181,10 @@ El proyecto incluye tests unitarios (Mockito en services) y de integración (Moc
 Ejecutar todo el paquete de pruebas:
 
 ```bash
-mvnw.cmd clean verify
+./mvnw clean verify
 ```
+
+En Windows: `mvnw.cmd clean verify`.
 
 ## Variables de entorno (perfil `prod`)
 
@@ -176,7 +224,7 @@ Reglas que el código debe cumplir para funcionar ahí:
 
 ## Flujo de trabajo
 
-Este repositorio lo desarrolla una sola persona. Aun así, cada cambio entra por una rama y un pull request, para dejar el historial de `main` limpio y poder cerrar issues al fusionar.
+El equipo trabaja con issues, ramas y pull requests. Cada cambio entra por una rama y un pull request revisado, para dejar el historial de `main` limpio y cerrar issues al fusionar.
 
 1. Crea una rama por issue, con el formato `feat/<n>-descripcion-corta` (por ejemplo `feat/3-crud-productos`). Para correcciones usa `fix/<n>-...`.
 2. Abre un pull request hacia `main` e incluye `Closes #<n>` en la descripción.
@@ -184,8 +232,8 @@ Este repositorio lo desarrolla una sola persona. Aun así, cada cambio entra por
 
 Antes de abrir el PR, confirma que `./mvnw clean verify` pase, que Swagger quedó actualizado si cambiaste endpoints y que no hay secretos en el diff.
 
-## Autor
+## Equipo
 
-Diego Alonso Pazos Atarama — Duoc UC, DSY1104 Full Stack II (2026-2).
+Diego, Matías y Michel — Duoc UC, DSY1104 Desarrollo Full Stack II (2026-2).
 
 Licencia [MIT](LICENSE).
