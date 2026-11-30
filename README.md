@@ -123,6 +123,16 @@ curl -X POST http://127.0.0.1:8080/api/v1/productos \
 
 ## Pruebas
 
+### Colección Postman para la EP3
+
+Importa [`postman/SonidoVivo.postman_collection.json`](postman/SonidoVivo.postman_collection.json) en Postman. La variable de colección `baseUrl` vale `http://localhost:8080/api/v1` para desarrollo; cámbiala por la URL de la API de la demo, manteniendo `/api/v1`. `productoId` y `ordenId` son identificadores de ejemplo que debes ajustar a registros existentes.
+
+Completa las variables `email` y `password` localmente en Postman y ejecuta **Login y guardar token** con una cuenta del rol requerido. Su script guarda el JWT en la variable `token`; las peticiones protegidas lo envían como Bearer. Para probar CLIENTE o VENDEDOR, cambia las variables de credenciales y vuelve a ejecutar el login. No guardes tokens ni contraseñas reales en el archivo de la colección.
+
+La colección recorre registro y login, lectura y CRUD de productos, contacto y órdenes. El servidor valida stock y calcula el total de las órdenes; el cliente solo envía producto y cantidad. Las escrituras de productos y la lectura de mensajes requieren ADMIN. La creación y consulta de órdenes propias requieren CLIENTE; la lista general y el detalle requieren ADMIN o VENDEDOR. Las peticiones de órdenes quedan sujetas a la integración de B4; confirma el cuerpo de **Crear CLIENTE** con su DTO final antes de la demo.
+
+Para una demostración ordenada: lista productos, inicia sesión como ADMIN, crea y edita un producto, envía y consulta un mensaje, luego inicia sesión como CLIENTE para crear una orden y consultar las propias; finalmente entra como VENDEDOR para ver el listado general. Ante 401 vuelve a iniciar sesión. Un 403 indica que la cuenta no tiene el rol necesario.
+
 El proyecto incluye tests unitarios (Mockito en services) y de integración (MockMvc, Spring Boot context):
 
 | Área | Ubicación | Qué cubren |
