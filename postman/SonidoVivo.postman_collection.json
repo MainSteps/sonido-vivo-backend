@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Sonido Vivo API",
+    "description": "Colección de demostración EP3. baseUrl incluye /api/v1. Ejecutar Login antes de las rutas protegidas. Las peticiones de órdenes deben contrastarse con los DTO finales de B4.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "productoId", "value": "1" },
+    { "key": "ordenId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registro CLIENTE",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Cliente Demo\",\"email\":\"{{email}}\",\"password\":\"{{password}}\"}" }, "url": "{{baseUrl}}/auth/registro" }
+        },
+        {
+          "name": "Login y guardar token",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) {", "  const token = pm.response.json().token;", "  if (token) pm.collectionVariables.set('token', token);", "}"], "type": "text/javascript" } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}" }, "url": "{{baseUrl}}/auth/login" }
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        { "name": "Listar", "request": { "method": "GET", "url": "{{baseUrl}}/productos?page=0&size=20" } },
+        { "name": "Detalle", "request": { "method": "GET", "url": "{{baseUrl}}/productos/{{productoId}}" } },
+        { "name": "Crear ADMIN", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Producto demo\",\"descripcion\":\"Creado desde Postman\",\"categoria\":\"Accesorios\",\"precio\":19990,\"stock\":5,\"imagenUrl\":\"/images/producto-pedal.svg\"}" }, "url": "{{baseUrl}}/productos" } },
+        { "name": "Editar ADMIN", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Producto demo actualizado\",\"descripcion\":\"Editado desde Postman\",\"categoria\":\"Accesorios\",\"precio\":21990,\"stock\":4,\"imagenUrl\":\"/images/producto-pedal.svg\"}" }, "url": "{{baseUrl}}/productos/{{productoId}}" } },
+        { "name": "Eliminar ADMIN", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "DELETE", "url": "{{baseUrl}}/productos/{{productoId}}" } }
+      ]
+    },
+    {
+      "name": "Contacto",
+      "item": [
+        { "name": "Enviar público", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nombre\":\"Cliente Demo\",\"email\":\"cliente.demo@example.com\",\"asunto\":\"Consulta\",\"mensaje\":\"Hola desde Postman\"}" }, "url": "{{baseUrl}}/contacto" } },
+        { "name": "Listar ADMIN", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/contacto" } }
+      ]
+    },
+    {
+      "name": "Órdenes (pendiente B4)",
+      "item": [
+        { "name": "Crear CLIENTE", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"detalles\":[{\"productoId\":{{productoId}},\"cantidad\":1}]}" }, "url": "{{baseUrl}}/ordenes" } },
+        { "name": "Mis órdenes CLIENTE", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/ordenes/mias" } },
+        { "name": "Listar ADMIN o VENDEDOR", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/ordenes" } },
+        { "name": "Detalle ADMIN o VENDEDOR", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "url": "{{baseUrl}}/ordenes/{{ordenId}}" } }
+      ]
+    }
+  ]
+}
