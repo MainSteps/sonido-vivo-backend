@@ -25,5 +25,10 @@ app:
     email: admin@sonidovivo.cl
     password: Admin123!
     nombre: Administrador
+  # Solo desarrollo — no usar en producción
+  vendedor:
+    email: vendedor@sonidovivo.cl
+    password: Vendedor123!
+    nombre: Vendedor
   cors:
     origins: http://localhost:5173
