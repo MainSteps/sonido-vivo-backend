@@ -69,6 +69,10 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, ApiPaths.PRODUCTOS).hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.PUT, ApiPaths.PRODUCTOS + "/**").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.DELETE, ApiPaths.PRODUCTOS + "/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.POST, ApiPaths.ORDENES).hasRole("CLIENTE");
+                    auth.requestMatchers(HttpMethod.GET, ApiPaths.ORDENES + "/mias").authenticated();
+                    auth.requestMatchers(HttpMethod.GET, ApiPaths.ORDENES, ApiPaths.ORDENES + "/**")
+                            .hasAnyRole("ADMIN", "VENDEDOR");
                     auth.requestMatchers(
                             "/swagger-ui.html",
                             "/swagger-ui/**",

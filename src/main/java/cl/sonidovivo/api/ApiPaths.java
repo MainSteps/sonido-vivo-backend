@@ -12,6 +12,7 @@ public final class ApiPaths {
     public static final String AUTH = V1 + "/auth";
     public static final String PRODUCTOS = V1 + "/productos";
     public static final String CONTACTO = V1 + "/contacto";
+    public static final String ORDENES = V1 + "/ordenes";
 
     private ApiPaths() {
     }
